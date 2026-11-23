@@ -1,0 +1,48 @@
+#!/bin/sh
+# Bitwarden MCP server for OpenCode, installed by
+# run_once_after_opencode-bitwarden-mcp.sh.
+#
+#   bitwarden-mcp unlock   unlock the vault for OpenCode (asks for the master password)
+#   bitwarden-mcp lock     forget the session again
+#   bitwarden-mcp          start the server; this is what opencode.json runs
+#
+# The session key lives in a per-user runtime file, never in opencode.json:
+# that file holds live tokens on every machine, and the server can read every
+# item in the vault. After unlock or lock, reconnect `bitwarden` in /mcps.
+set -eu
+
+prefix="$HOME/.local/share/bitwarden-mcp"
+session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/bitwarden-mcp.session"
+
+# The OpenCode service does not run a login shell, so mise and Homebrew may be
+# missing from its PATH. bw comes from Homebrew on macOS and from $prefix on Linux.
+PATH="$prefix/node_modules/.bin:$PATH:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin"
+export PATH
+
+case "${1:-}" in
+unlock)
+	if ! (umask 077 && bw unlock --raw >"$session_file.tmp"); then
+		rm -f "$session_file.tmp"
+		exit 1
+	fi
+	mv "$session_file.tmp" "$session_file"
+	echo "Unlocked. Reconnect bitwarden in OpenCode's /mcps."
+	;;
+lock)
+	# bw lock is what invalidates the key; deleting the file alone would not.
+	rm -f "$session_file"
+	bw lock
+	echo "Reconnect bitwarden in OpenCode's /mcps."
+	;;
+"")
+	if [ -r "$session_file" ]; then
+		BW_SESSION=$(cat "$session_file")
+		export BW_SESSION
+	fi
+	exec mcp-server-bitwarden
+	;;
+*)
+	echo "usage: bitwarden-mcp [unlock|lock]" >&2
+	exit 2
+	;;
+esac
