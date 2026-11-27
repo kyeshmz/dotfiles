@@ -14,6 +14,16 @@
 */}}
 {{- $profile := promptChoiceOnce . "profile" "Profile" (list "claude" "full") "claude" -}}
 
+{{/*
+   Pin the source directory to wherever chezmoi is reading from right now,
+   rather than letting it fall back to the ~/.local/share/chezmoi default.
+   Without this line, `chezmoi init` (which .bootstrap/init.sh runs) regenerates
+   this config and silently moves the source back to the default path — so a
+   clone kept anywhere else stops being the one chezmoi reads, while still
+   looking like the repo you edit.
+*/}}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+
 [data]
     profile = {{ $profile | quote }}
 {{- if eq $profile "full" }}

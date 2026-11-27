@@ -25,6 +25,10 @@ README.md
 .DS_Store
 **/.DS_Store
 
+# Repo tooling, not a dotfile: push/pull ~/.config/zsh/secrets.zsh to the
+# Bitwarden item "secrets". Deploys nothing, so it must not land as ~/secrets.sh.
+secrets.sh
+
 # Keys and tokens. This repo is PUBLIC, so the real file must never enter the
 # source state. ~/.zshrc sources it from the block that modify_dot_zshrc injects,
 # guarded by [ -r ] so a machine without it still gets a working shell. The
@@ -49,6 +53,13 @@ README.md
 # top-level source directory called "agents" would deploy as ~/agents.
 agents
 agents/**
+
+# Source tree for the opencode sync tooling -- not a dotfile. opencode/sync.sh
+# renders ~/.config/opencode/opencode.json and ~/.local/share/opencode auth
+# files from templates plus the Bitwarden item "opencode". Same reason as
+# agents above: a top-level "opencode" directory would deploy as ~/opencode.
+opencode
+opencode/**
 
 {{ if eq $profile "claude" }}
 # --- profile: claude -------------------------------------------------------

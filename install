@@ -1,0 +1,45 @@
+#!/bin/sh
+# Install this dotfiles repository using the requested chezmoi profile.
+set -eu
+
+usage() {
+	cat <<'EOF'
+usage: ./install [claude|full] [--dry-run]
+
+Profiles:
+  claude  Install ~/.claude agents, skills, and commands only (default).
+  full    Install the complete macOS development environment.
+EOF
+}
+
+case "${1:-claude}" in
+	-h | --help | help)
+		usage
+		exit 0
+		;;
+	claude | full)
+		PROFILE=$1
+		shift
+		;;
+	*)
+		usage >&2
+		exit 2
+		;;
+esac
+
+case "$#" in
+	0) ;;
+	1)
+		[ "$1" = "--dry-run" ] || {
+			usage >&2
+			exit 2
+		}
+		;;
+	*)
+		usage >&2
+		exit 2
+		;;
+esac
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$SCRIPT_DIR/.bootstrap/init.sh" "$PROFILE" "$@"
