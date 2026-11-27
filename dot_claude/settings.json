@@ -1,0 +1,91 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch",
+      "WebSearch",
+      "WebFetch(domain:*)",
+      "Bash(ls *)",
+      "Bash(pwd)",
+      "Bash(echo *)",
+      "Bash(date)",
+      "Bash(whoami)",
+      "Bash(uname -a)",
+      "Bash(hostname)",
+      "Bash(ip *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(node *)",
+      "Bash(which *)",
+      "Bash(open *)",
+      "Bash(killall *)",
+      "Bash(ps *)",
+      "Bash(pnpm *)",
+      "Bash(wc *)",
+      "Plugin(context7)",
+      "Plugin(github)",
+      "Plugin(typescript-lsp)",
+      "Plugin(playwright)",
+      "Plugin(supabase)",
+      "Plugin(figma)",
+      "Plugin(Notion)",
+      "mcp__refchecker__*",
+      "mcp__planetscale__*",
+      "mcp__plugin_context7_context7__*",
+      "mcp__plugin_playwright_playwright__*",
+      "mcp__plugin_sentry_sentry__*",
+      "mcp__posthog-eu__*",
+      "mcp__cloudflare__*"
+    ],
+    "deny": [
+      "Bash(rm -rf *)"
+    ]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "terminal-notifier -title \"🔔 Claude Code\" -message \"Claude needs your input\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "terminal-notifier -title \"✅ Claude Code\" -message \"The task has been completed\""
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "swift-lsp@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "supabase@claude-plugins-official": true,
+    "figma@claude-plugins-official": true,
+    "Notion@claude-plugins-official": true,
+    "sentry@claude-plugins-official": true
+  },
+  "alwaysThinkingEnabled": true,
+  "skipDangerousModePermissionPrompt": true,
+  "mcpServers": {
+    "colab-proxy-mcp": {
+      "command": "uvx",
+      "args": [
+        "git+https://github.com/googlecolab/colab-mcp"
+      ],
+      "timeout": 30000
+    }
+  },
+  "model": "sonnet"
+}

@@ -33,6 +33,15 @@ done
 rc=0
 note() { printf '  %-9s %s\n' "$1" "$2"; }
 
+# Every file a skill ships, relative paths preserved. Editor and VCS droppings
+# are not part of a skill and must not be installed.
+skill_files() {
+  find "$1" -type f \
+    ! -name '.DS_Store' \
+    ! -path '*/.git/*' \
+    | sort
+}
+
 # copy <src> <dst> — report same/update, honour the mode
 copy() {
   local s="$1" d="$2" rel="${2#$DEST/}"
@@ -66,7 +75,11 @@ for s in "$SRC"/skills/*/; do
   [ -d "$s" ] || continue
   name="$(basename "$s")"
   [ -f "$s/SKILL.md" ] || { echo "  MISSING: $name/SKILL.md" >&2; rc=1; continue; }
-  copy "$s/SKILL.md" "$DEST/skills/$name/SKILL.md"
+  # Whole tree, not just SKILL.md: a skill may carry references/ or scripts,
+  # and copying only the entry point installs a skill whose own links 404.
+  while IFS= read -r f; do
+    copy "$f" "$DEST/skills/$name/${f#$s}"
+  done < <(skill_files "$s")
 done
 
 echo
@@ -121,10 +134,24 @@ grep -qs 'Execute Phase <N>' "$DEST/agents/planner.md" && fail "dispatch templat
 if [ "$CHEZMOI" -eq 1 ] && [ $rc -eq 0 ]; then
   echo
   echo "chezmoi"
-  if ! command -v chezmoi >/dev/null 2>&1; then
-    note "skip" "chezmoi not on PATH"
-  else
+  # CHEZMOI_SOURCE overrides `chezmoi source-path`. There is more than one
+  # clone of this repo on this machine — chezmoi reads ~/.local/share/chezmoi,
+  # while the working clone may live elsewhere — and capturing into the wrong
+  # one splits the change across two working trees.
+  if [ -n "${CHEZMOI_SOURCE:-}" ]; then
+    CM_SRC="$CHEZMOI_SOURCE"
+  elif command -v chezmoi >/dev/null 2>&1; then
     CM_SRC="$(chezmoi source-path)"
+  else
+    CM_SRC=""
+  fi
+
+  if [ -z "$CM_SRC" ]; then
+    note "skip" "chezmoi not on PATH and CHEZMOI_SOURCE unset"
+  elif [ ! -d "$CM_SRC" ]; then
+    note "skip" "source tree not found: $CM_SRC"
+    rc=1
+  else
     note "source" "$CM_SRC"
     for r in "${ROLES[@]}"; do
       copy "$DEST/agents/$r.md" "$CM_SRC/dot_claude/agents/$r.md"
@@ -132,7 +159,10 @@ if [ "$CHEZMOI" -eq 1 ] && [ $rc -eq 0 ]; then
     for s in "$SRC"/skills/*/; do
       [ -d "$s" ] || continue
       n="$(basename "$s")"
-      copy "$DEST/skills/$n/SKILL.md" "$CM_SRC/dot_claude/skills/$n/SKILL.md"
+      while IFS= read -r f; do
+        rel="${f#$s}"
+        copy "$DEST/skills/$n/$rel" "$CM_SRC/dot_claude/skills/$n/$rel"
+      done < <(skill_files "$s")
     done
     for c in "$SRC"/commands/*.md; do
       [ -f "$c" ] || continue

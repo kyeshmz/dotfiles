@@ -17,10 +17,17 @@ inspector/        inspector.md         correctness review — the gate
 security-consultant/                   security review
 performance-consultant/                performance review
 debug-consultant/                      diagnose, never fix
-skills/handoff-contract/SKILL.md       the planner↔implementer contract
-skills/writing-pull-requests/SKILL.md  standalone: strict PR title/body rules
+skills/handoff-contract/               the planner↔implementer contract
+skills/writing-pull-requests/          standalone: strict PR title/body rules
+skills/improve/                        read-only codebase audit → handoff plans
+skills/fable-opus-handoff/             worktree-isolated plan→implement→PR handoff
+skills/check-game-e2e/                 outdraw-turbo full-game E2E status check
 commands/pipeline.md                   the slash command that drives them
 ```
+
+Skills are copied **whole**, not just their `SKILL.md` — several ship a
+`references/` directory or a companion config, and installing only the entry
+point leaves a skill whose own links point at nothing.
 
 ## Sync
 
@@ -43,6 +50,7 @@ a file without agent frontmatter is at best ignored and at worst parsed as a bro
 | `~/.claude/agents/*.md` | No. *Available* in every project; used only when Claude delegates to one (matching its `description`) or you name it explicitly. |
 | `~/.claude/skills/handoff-contract/` | No. Preloaded only into `planner` and `implementer`, via their `skills:` frontmatter. |
 | `~/.claude/skills/writing-pull-requests/` | No. Available in every session; loaded when Claude is about to draft or edit a PR title/body (matched by description), not tied to the pipeline roles. |
+| `~/.claude/skills/improve/`, `fable-opus-handoff/`, `check-game-e2e/` | No. Available in every session, loaded by description match or when you type `/<name>`. Independent of the pipeline roles. |
 | `~/.claude/commands/pipeline.md` | No. Only when you type `/pipeline`. |
 | this repo's `AGENTS.md` files | No. Only when an agent edits files in the matching directory, in this repo. |
 
