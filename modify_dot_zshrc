@@ -33,6 +33,10 @@ eval "$(mise activate zsh)"
 export PATH="/opt/homebrew/opt/ssh-copy-id/bin:$PATH"
 export PATH="$PATH:$HOME/.pub-cache/bin"
 
+# Where chezmoi bootstrap and managed CLI tools install (e.g. wifi-doctor).
+# pipx adds this line later on some machines, but not before its first install.
+export PATH="$HOME/.local/bin:$PATH"
+
 autoload -Uz compinit && compinit
 
 # OpenCode's websearch tool only exists when this is set (or when on the
