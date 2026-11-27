@@ -165,6 +165,32 @@ Claude skill dirs. Run it after adding or updating a synced skill; `--check`
 verifies without writing. The sync set is the `SKILLS` list at the top of the
 script — append new skill names there.
 
+### Bitwarden MCP server
+
+`run_once_after_opencode-bitwarden-mcp.sh` installs
+[bitwarden/mcp-server](https://github.com/bitwarden/mcp-server) into
+`~/.local/share/bitwarden-mcp` (its own npm prefix, so a mise node bump cannot
+drop it) and registers it with `opencode mcp add bitwarden --global`. Versions
+are pinned at the top of the script; bumping one reinstalls on every machine at
+its next apply. macOS uses `bw` from the Brewfile; Linux gets a pinned `bw` in
+the same prefix, linked to `~/.local/bin/bw`.
+
+OpenCode runs `~/.local/bin/bitwarden-mcp` (from `private_dot_local/bin/`),
+which reads the vault session from a runtime file rather than from
+`opencode.json`:
+
+```sh
+bw login                 # once per machine
+bitwarden-mcp unlock     # then reconnect bitwarden in /mcps
+bitwarden-mcp lock       # bw lock, and forget the session
+```
+
+The session file lives in `$XDG_RUNTIME_DIR` (or `$TMPDIR` on macOS), so it
+does not survive a reboot. The server's own `unlock` tool needs a desktop
+session to show its password dialog, and fails under a headless OpenCode
+service; use `bitwarden-mcp unlock` there. Anything the agent reads from the
+vault passes through the model provider.
+
 ## Layout notes
 
 - `.chezmoiignore` is a template. Its patterns match **target** paths
